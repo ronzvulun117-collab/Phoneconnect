@@ -24,6 +24,9 @@ jobs:
         run: |
           for u in https://raw.githack.com/ronzvulun117-collab/Phoneconnect/main/app.html https://ronzvulun117-collab.github.io/Phoneconnect/app.html; do
             curl -s -o /dev/null -w "%{http_code} %{content_type} $u\n" "$u"; done
+          curl -sI https://raw.githack.com/ronzvulun117-collab/Phoneconnect/main/app.html
+          curl -s https://raw.githack.com/ronzvulun117-collab/Phoneconnect/main/app.html | head -c 400; echo
+          curl -sI https://cdn.statically.io/gh/ronzvulun117-collab/Phoneconnect/main/app.html
       - name: End-to-end test on githack URL
         if: always()
         env:
