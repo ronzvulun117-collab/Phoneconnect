@@ -13,7 +13,6 @@ async def main():
     pc=await ctx.new_page()
     pc.on('console',lambda m:logs.append('PC:'+m.text)); pc.on('pageerror',lambda e:logs.append('PCERR:'+str(e)))
     await pc.goto(os.environ.get('BASE','http://localhost:9400/app.html'))
-    await pc.wait_for_timeout(3000); print('PC LOGS', logs[:20])
     await pc.wait_for_function("document.querySelector('#pcStatus').textContent.includes('מוכן')",timeout=25000)
     code=await pc.text_content('#code'); print('code',code)
     ctx2=await b.new_context(ignore_https_errors=True,viewport={'width':390,'height':844},is_mobile=True,has_touch=True,user_agent='Mozilla/5.0 (Linux; Android 14) Mobile Chrome/130',permissions=['camera','microphone'])
