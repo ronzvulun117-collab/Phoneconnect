@@ -6,7 +6,7 @@
 
 🌐 **אתר האפליקציה:** https://ronzvulun117-collab.github.io/Phoneconnect/
 
-**[⬇️ להורדה ישירה לחצו כאן](https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip)**
+**[⬇️ להורדה לחצו כאן](https://github.com/ronzvulun117-collab/Phoneconnect/releases/latest)**
 
 ## מה זה עושה
 
@@ -16,22 +16,20 @@
 - **🪞 שיקוף מסך:** באנדרואיד דרך [scrcpy](https://github.com/Genymobile/scrcpy), ובאייפון דרך AirPlay.
 - **🔒 מאובטח:** רק מי שסורק את קוד ה-QR יכול להתחבר, והקוד מתחלף בכל הפעלה.
 
-## ⬇️ הורדה
+## ⬇️ הורדה (אפליקציה מוכנה, בלי התקנות)
 
-### [👉 לחצו כאן להורדת האפליקציה (ZIP)](https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip)
+| מחשב | הורדה | פתיחה |
+|---|---|---|
+| 🪟 Windows | [PhoneCast-Windows.exe](https://github.com/ronzvulun117-collab/Phoneconnect/releases/latest/download/PhoneCast-Windows.exe) | לחיצה כפולה. אם מופיע "Windows protected your PC": More info ← Run anyway |
+| 🍏 Mac (M1+) | [PhoneCast-Mac.zip](https://github.com/ronzvulun117-collab/Phoneconnect/releases/latest/download/PhoneCast-Mac.zip) | פותחים, ובפתיחה הראשונה: הגדרות ← פרטיות ואבטחה ← Open Anyway |
+| 🐧 Linux | [PhoneCast-Linux](https://github.com/ronzvulun117-collab/Phoneconnect/releases/latest/download/PhoneCast-Linux) | `chmod +x PhoneCast-Linux && ./PhoneCast-Linux` |
 
-ההורדה מתחילה מיד. פורסים את הקובץ במחשב (קליק ימני ← "חלץ הכל") וממשיכים להפעלה.
+האפליקציה נפתחת בחלון משלה, וסוגרים אותה בכפתור ⏻.
 
-## הפעלה במחשב
+<details><summary>הרצה מקוד המקור (Python)</summary>
 
-1. מתקינים Python (חינמי) מ-[python.org/downloads](https://www.python.org/downloads/). ב-Windows חשוב לסמן **Add Python to PATH**.
-2. מפעילים:
-   - **Windows:** לחיצה כפולה על `הפעלה-Windows.bat`
-   - **Mac:** קליק ימני על `הפעלה-Mac.command` ואז **פתח**
-   - **Linux:** `python3 phonecast.py`
-3. אם Windows שואל על גישה לרשת, מאשרים **רשתות פרטיות**.
-
-הקבצים נשמרים בתיקייה `PhoneCast` שבתיקיית הבית שלכם, מסודרים לפי תאריך.
+מורידים את [ה-ZIP](https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip), מתקינים Python 3.8+ ומריצים `python3 phonecast.py`, או לוחצים על `הפעלה-Windows.bat` / `הפעלה-Mac.command`.
+</details>
 
 ## בטלפון
 

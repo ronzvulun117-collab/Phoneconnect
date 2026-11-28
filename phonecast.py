@@ -394,6 +394,35 @@ def open_folder(path):
 
 
 MIRROR = {"proc": None}
+SERVER = {"httpd": None}
+NO_WINDOW = 0x08000000 if sys.platform.startswith("win") else 0
+
+
+def open_app_window(url):
+    """Open PhoneCast in its own app-style window (Edge/Chrome --app), else the default browser."""
+    cands = []
+    if sys.platform.startswith("win"):
+        for base in (os.environ.get("PROGRAMFILES(X86)"), os.environ.get("PROGRAMFILES"), os.environ.get("LOCALAPPDATA")):
+            if base:
+                cands += [Path(base) / "Microsoft/Edge/Application/msedge.exe",
+                          Path(base) / "Google/Chrome/Application/chrome.exe"]
+    elif sys.platform == "darwin":
+        cands += [Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+                  Path("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+                  Path("/Applications/Chromium.app/Contents/MacOS/Chromium")]
+    else:
+        for n in ("google-chrome", "chromium", "chromium-browser", "microsoft-edge"):
+            w = shutil.which(n)
+            if w:
+                cands.append(Path(w))
+    for c in cands:
+        if c.exists():
+            try:
+                subprocess.Popen([str(c), f"--app={url}", "--window-size=1200,820"], creationflags=NO_WINDOW)
+                return
+            except Exception:
+                pass
+    webbrowser.open(url)
 
 
 def start_mirror():
@@ -413,7 +442,7 @@ def start_mirror():
     try:
         proc = subprocess.Popen(
             [exe, "--window-title", "PhoneCast - שיקוף מסך", "--stay-awake"],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
     except Exception as e:
         return {"ok": False, "reason": "error", "detail": str(e)}
     try:
@@ -485,6 +514,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_html(PHONE_HTML)
         if path == "/screen":
             return self.send_html(SCREEN_HTML)
+        if path == "/api/ping":
+            return self.send_json({"app": APP})
         if path == "/favicon.ico":
             self.send_response(204)
             self.send_header("Content-Length", "0")
@@ -545,6 +576,12 @@ class Handler(BaseHTTPRequestHandler):
             res = start_mirror()
             HUB.publish("mirror", res)
             return self.send_json(res)
+        if path == "/api/quit":
+            if not self.is_local():
+                return self.send_json({"ok": False}, 403)
+            self.send_json({"ok": True})
+            threading.Thread(target=SERVER["httpd"].shutdown, daemon=True).start()
+            return
         if path == "/api/open-folder":
             if not self.is_local():
                 return self.send_json({"ok": False}, 403)
@@ -738,6 +775,7 @@ pre{background:#0b0e13;border:1px solid var(--line);border-radius:10px;padding:1
   <button class="btn" id="btnMirror">🪞 שיקוף מסך</button>
   <button class="btn" id="btnFolder">📁 פתח תיקייה</button>
   <button class="btn primary" id="btnFull">⛶ מצב הקרנה</button>
+  <button class="btn" id="btnQuit" title="סגירת האפליקציה">⏻</button>
 </header>
 <main>
   <section class="card">
@@ -840,6 +878,8 @@ document.addEventListener('keydown',e=>{
 });
 $('#btnFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
 $('#btnFolder').onclick=()=>api('/api/open-folder',{});
+$('#btnQuit').onclick=async()=>{if(!confirm('לסגור את PhoneCast?'))return;try{await api('/api/quit',{})}catch(e){}
+  document.body.innerHTML='<div style="display:grid;place-items:center;height:100vh;font-size:22px">PhoneCast נסגרה. אפשר לסגור את החלון 👋</div>';setTimeout(()=>window.close(),800)};
 const dlg=$('#dlg');
 $('#btnMirror').onclick=()=>{$('#dlgStatus').innerHTML='';dlg.showModal()};
 $('#dlgStart').onclick=async()=>{$('#dlgStatus').innerHTML='<span class="mute">מפעיל…</span>';mirrorResult(await api('/api/mirror',{}))};
@@ -1066,6 +1106,15 @@ def main():
     except Exception:
         pass
     SAVE_DIR.mkdir(parents=True, exist_ok=True)
+    # already running? just bring up the window
+    try:
+        import urllib.request
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/ping", timeout=1) as r:
+            if json.loads(r.read()).get("app") == APP:
+                open_app_window(f"http://localhost:{PORT}/")
+                return
+    except Exception:
+        pass
     httpd = None
     port = PORT
     for port in range(PORT, PORT + 20):
@@ -1078,6 +1127,7 @@ def main():
         print("Could not open a port. Close other programs and try again.")
         sys.exit(1)
     httpd.daemon_threads = True
+    SERVER["httpd"] = httpd
     url = f"http://{lan_ip()}:{port}/?k={KEY}"
     print()
     print("  PhoneCast is running")
@@ -1094,12 +1144,13 @@ def main():
     print("  Scan the QR code with your phone camera.  Press Ctrl+C to stop.")
     print()
     if "--no-browser" not in sys.argv:
-        threading.Timer(0.8, lambda: webbrowser.open(f"http://localhost:{port}/")).start()
+        threading.Timer(0.6, lambda: open_app_window(f"http://localhost:{port}/")).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         print("\n  Bye!")
     finally:
+        httpd.server_close()
         p = MIRROR["proc"]
         if p and p.poll() is None:
             p.terminate()

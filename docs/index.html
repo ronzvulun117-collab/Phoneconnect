@@ -84,7 +84,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
   <div>
     <h1>מהטלפון למחשב<br><span>בשנייה, בלי כבל.</span></h1>
     <p>העברת תמונות וסרטונים, הקרנה על מסך המחשב ושיקוף מסך. סורקים קוד QR, וזהו. חינם, ובלי להתקין שום אפליקציה בטלפון.</p>
-    <a class="dl" id="mainDl" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">
+    <a class="dl" id="mainDl" href="#download">
       <span style="font-size:26px">⬇️</span><span><span id="dlText">הורדה חינם</span><small id="dlSmall">Windows · Mac · Linux</small></span>
     </a>
     <div class="sub">מחשב אחר? <a href="#download">כל הגרסאות</a>·<a href="https://github.com/ronzvulun117-collab/Phoneconnect">קוד פתוח ב-GitHub</a></div>
@@ -119,18 +119,18 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
 <div class="wrap">
   <h2>הורדה לכל מחשב</h2><p class="lead">בחרו את סוג המחשב שלכם. סימנו לכם את המחשב שזיהינו.</p>
   <div class="os">
-    <div class="o" id="os-win"><span class="tag">המחשב שלך</span><h3>🪟 Windows</h3><span class="mute" style="color:var(--mute)">Windows 10 / 11</span>
-      <ol><li>מורידים ופורסים: קליק ימני ← "חלץ הכל".</li><li>מתקינים Python ומסמנים <b>Add to PATH</b>.</li><li>לחיצה כפולה על <code>הפעלה-Windows.bat</code></li><li>מאשרים גישה ל"רשתות פרטיות".</li></ol>
-      <a class="btn" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">⬇️ הורדה ל-Windows</a>
-      <a class="py" href="https://www.python.org/downloads/windows/">התקנת Python ל-Windows</a></div>
-    <div class="o" id="os-mac"><span class="tag">המחשב שלך</span><h3>🍏 Mac</h3><span style="color:var(--mute)">macOS 11 ומעלה</span>
-      <ol><li>מורידים, והקובץ נפתח אוטומטית.</li><li>מתקינים Python מהקישור למטה.</li><li>קליק ימני על <code>הפעלה-Mac.command</code> ← "פתח".</li><li>מאשרים את ההודעה, בפעם הראשונה בלבד.</li></ol>
-      <a class="btn" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">⬇️ הורדה ל-Mac</a>
-      <a class="py" href="https://www.python.org/downloads/macos/">התקנת Python ל-Mac</a></div>
+    <div class="o" id="os-win"><span class="tag">המחשב שלך</span><h3>🪟 Windows</h3><span style="color:var(--mute)">Windows 10 / 11</span>
+      <ol><li>מורידים את <code>PhoneCast-Windows.exe</code></li><li>לחיצה כפולה, והאפליקציה נפתחת.</li><li>אם מופיע "Windows protected your PC": <b>More info</b> ← <b>Run anyway</b>.</li><li>מאשרים גישה ל"רשתות פרטיות".</li></ol>
+      <a class="btn" data-os="win" href="https://github.com/ronzvulun117-collab/Phoneconnect/releases/latest/download/PhoneCast-Windows.exe">⬇️ הורדה ל-Windows</a>
+      <span class="py" style="color:var(--mute)">בלי התקנות נוספות</span></div>
+    <div class="o" id="os-mac"><span class="tag">המחשב שלך</span><h3>🍏 Mac</h3><span style="color:var(--mute)">Mac עם שבב Apple (M1 ומעלה)</span>
+      <ol><li>מורידים ופותחים את <code>PhoneCast-Mac.zip</code></li><li>גוררים את PhoneCast לתיקיית <b>Applications</b>.</li><li>בפתיחה הראשונה: הגדרות מערכת ← <b>פרטיות ואבטחה</b> ← <b>Open Anyway</b>.</li></ol>
+      <a class="btn" data-os="mac" href="https://github.com/ronzvulun117-collab/Phoneconnect/releases/latest/download/PhoneCast-Mac.zip">⬇️ הורדה ל-Mac</a>
+      <span class="py" style="color:var(--mute)">בלי התקנות נוספות</span></div>
     <div class="o" id="os-linux"><span class="tag">המחשב שלך</span><h3>🐧 Linux</h3><span style="color:var(--mute)">Ubuntu, Fedora ועוד</span>
-      <ol><li>מורידים ופורסים.</li><li>Python 3 בדרך כלל כבר מותקן.</li><li>בטרמינל: <code>python3 phonecast.py</code></li></ol>
-      <a class="btn" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">⬇️ הורדה ל-Linux</a>
-      <a class="py" href="https://github.com/ronzvulun117-collab/Phoneconnect">קוד המקור</a></div>
+      <ol><li>מורידים את <code>PhoneCast-Linux</code></li><li>בטרמינל: <code>chmod +x PhoneCast-Linux</code></li><li>מפעילים: <code>./PhoneCast-Linux</code></li></ol>
+      <a class="btn" data-os="linux" href="https://github.com/ronzvulun117-collab/Phoneconnect/releases/latest/download/PhoneCast-Linux">⬇️ הורדה ל-Linux</a>
+      <a class="py" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">גרסת Python (קוד מקור)</a></div>
   </div>
 </div>
 </section>
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
   <h2>📱 ובטלפון?</h2><p class="lead">בטלפון לא צריך להוריד שום אפליקציה. הוא מתחבר למחשב דרך המצלמה והדפדפן.</p>
   <div class="f" style="text-align:right">
     <ol style="color:var(--mute);margin:0;padding-inline-start:20px;font-size:16px">
-      <li>מורידים את PhoneCast <b>למחשב</b> ומפעילים.</li>
+      <li>מורידים את PhoneCast <b>למחשב</b> ופותחים.</li>
       <li>פותחים בטלפון את <b>המצלמה</b> ומכוונים לקוד ה-QR שעל מסך המחשב.</li>
       <li>נפתח דף בטלפון. כדי לחזור אליו בקלות: <b>אייפון</b>: שיתוף ← "הוסף למסך הבית". <b>אנדרואיד</b>: ⋮ ← "הוספה למסך הבית".</li>
     </ol>
@@ -179,7 +179,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
   <h2>שאלות נפוצות</h2><p class="lead">&nbsp;</p>
   <details><summary>זה באמת חינם?</summary><p>כן, לגמרי. בלי פרסומות, בלי הרשמה ובלי מנוי. הקוד פתוח ב-GitHub.</p></details>
   <details><summary>צריך להתקין משהו בטלפון?</summary><p>לא. הטלפון משתמש בדפדפן הרגיל, וסורקים את הקוד עם המצלמה.</p></details>
-  <details><summary>מה זה Python ולמה צריך אותו?</summary><p>Python היא תוכנה חינמית שמריצה את PhoneCast במחשב. מתקינים אותה פעם אחת מ-python.org, וב-Windows חשוב לסמן "Add to PATH".</p></details>
+  <details><summary>צריך להתקין עוד משהו?</summary><p>לא. מורידים את האפליקציה ולוחצים פעמיים. היא נפתחת בחלון משלה, ונסגרת בכפתור ⏻.</p></details>
+  <details><summary>Windows אומר שהקובץ לא מוכר. זה בטוח?</summary><p>זו הודעה רגילה לאפליקציות חדשות שעדיין אין להן חתימה דיגיטלית בתשלום. לוחצים "More info" ואז "Run anyway". הקוד פתוח לכולם ב-GitHub.</p></details>
   <details><summary>איפה נשמרים הקבצים?</summary><p>בתיקייה בשם PhoneCast בתיקיית המשתמש שלכם, מסודרים בתיקיות לפי תאריך. במסך של PhoneCast יש כפתור "פתח תיקייה".</p></details>
   <details><summary>הטלפון לא מתחבר, מה עושים?</summary><p>בודקים שהטלפון והמחשב על אותה רשת Wi-Fi, ולא על רשת אורחים. ב-Windows מאשרים גישה ל"רשתות פרטיות" בחלון של חומת האש. אם החלון לא הופיע, מחפשים "Allow an app through Windows Firewall" ומאשרים את Python.</p></details>
   <details><summary>הקבצים עוברים דרך האינטרנט?</summary><p>לא. ההעברה מתבצעת ישירות בין הטלפון למחשב ברשת הביתית, ולכן היא גם מהירה.</p></details>
@@ -202,6 +203,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
     document.getElementById('dlSmall').textContent='📱 בטלפון לא צריך להוריד כלום';
   }else if(os){
     document.getElementById('dlText').textContent='הורדה ל-'+name;
+    document.getElementById('mainDl').href=document.querySelector('[data-os="'+os+'"]').href;
     document.getElementById('dlSmall').textContent='חינם · גרסה אחרונה';
     document.getElementById('os-'+os).classList.add('me');
   }
