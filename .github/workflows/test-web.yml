@@ -19,6 +19,16 @@ jobs:
         run: python -m http.server 9400 &
       - name: End-to-end test (phone -> computer)
         run: timeout 300 python tests/e2e_web.py
+      - name: Check public URLs
+        if: always()
+        run: |
+          for u in https://raw.githack.com/ronzvulun117-collab/Phoneconnect/main/app.html https://ronzvulun117-collab.github.io/Phoneconnect/app.html; do
+            curl -s -o /dev/null -w "%{http_code} %{content_type} $u\n" "$u"; done
+      - name: End-to-end test on githack URL
+        if: always()
+        env:
+          BASE: https://raw.githack.com/ronzvulun117-collab/Phoneconnect/main/app.html
+        run: timeout 300 python tests/e2e_web.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
