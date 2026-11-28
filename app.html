@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PhoneCast Web – מהטלפון למחשב, בלי התקנה</title>
+<meta name="description" content="העברת תמונות וסרטונים מהטלפון למחשב והקרנה על המסך, ישירות בדפדפן. בלי התקנה, עובד בכל מחשב.">
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📲</text></svg>">
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#262c36;--text:#eef1f5;--mute:#8b94a3;--acc:#3b82f6;--acc2:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.btn{background:#232a35;border-radius:12px;padding:12px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--acc);color:#fff}
+.btn.green{background:var(--acc2);color:#04220f}
+.btn.red{background:#3a1d1d}
+.mute{color:var(--mute)}
+h1,h2,h3{margin:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;flex:none}
+.dot.ok{background:var(--acc2)}.dot.wait{background:var(--warn)}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;border:2px solid transparent}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tile .badge{position:absolute;bottom:6px;inset-inline-start:6px;background:#000a;border-radius:8px;padding:2px 7px;font-size:12px}
+.tile.on{border-color:var(--acc)}
+.tile .prog{position:absolute;inset:0;display:grid;place-items:center;background:#000b;font-weight:700}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;background:#1f2937;border:1px solid var(--line);padding:12px 18px;border-radius:12px;transition:.25s;z-index:99;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.pb{height:6px;background:#0b0e13;border-radius:6px;overflow:hidden;margin-top:4px}
+.pb i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.hidden{display:none!important}
+/* computer */
+#pc header{display:flex;align-items:center;gap:12px;padding:16px 26px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#pc header h1{font-size:21px}
+#pc header .sp{flex:1}
+#pc main{display:grid;grid-template-columns:330px 1fr;gap:22px;padding:22px 26px;align-items:start}
+.qr{background:#fff;border-radius:14px;padding:12px;aspect-ratio:1;display:grid;place-items:center}
+.qr svg,.qr img{width:100%;height:100%}
+.code{font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;direction:ltr;margin-top:12px}
+#stage{position:fixed;inset:0;background:#000;display:none;z-index:50;align-items:center;justify-content:center}
+#stage.on{display:flex}
+#media{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#media img,#media video{max-width:100vw;max-height:100vh;width:100%;height:100%;object-fit:contain}
+#stage .bar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;padding:14px;opacity:0;transition:.3s;background:linear-gradient(#000a,#0000);z-index:2}
+#stage:hover .bar{opacity:1}
+#stage .name{flex:1;align-self:center;color:#ddd;font-size:14px}
+#soundHint{position:absolute;bottom:24px;background:#000c;border:1px solid #444;padding:10px 16px;border-radius:12px;display:none}
+label.sw{display:flex;align-items:center;gap:8px;font-size:14px}
+label.sw input{width:18px;height:18px;accent-color:var(--acc)}
+@media(max-width:860px){#pc main{grid-template-columns:1fr}}
+/* phone */
+#ph{padding:16px 14px calc(120px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+#ph header{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+#ph header h1{font-size:20px;flex:1}
+#ph .card{margin-bottom:14px}
+.big{width:100%;padding:20px;font-size:18px;border-radius:14px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.qi{font-size:13px;margin-top:10px}
+.qi .nm{display:flex;justify-content:space-between;gap:8px}
+.qi .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.qi.done .pb i{background:var(--acc2)}.qi.err .pb i{background:var(--bad)}
+#remote{position:fixed;bottom:0;left:0;right:0;background:#121720ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;z-index:20}
+#remote.on{display:block}
+#remote .now{font-size:12px;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#remote .btn{padding:14px 0;font-size:18px}
+#joinBox input{width:100%;font-size:30px;text-align:center;letter-spacing:8px;direction:ltr;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b0e13}
+#livePrev{width:100%;border-radius:12px;background:#000;margin-top:10px;max-height:260px}
+</style>
+</head>
+<body>
+
+<!-- ======================= COMPUTER ======================= -->
+<div id="pc" class="hidden">
+<header>
+  <h1>📲 PhoneCast Web</h1><span class="dot wait" id="pcDot"></span><span class="mute" id="pcStatus">מתחבר…</span>
+  <div class="sp"></div>
+  <label class="sw"><input type="checkbox" id="autoSave"> שמירה אוטומטית למחשב</label>
+  <button class="btn" id="saveAll">💾 שמור הכל</button>
+  <button class="btn primary" id="btnFull">⛶ מצב הקרנה</button>
+</header>
+<main>
+  <section class="card">
+    <h2 style="font-size:18px;margin-bottom:12px">סרקו עם הטלפון</h2>
+    <div class="qr" id="qr"><span class="mute">טוען…</span></div>
+    <div class="mute" style="text-align:center;margin-top:12px;font-size:14px">או היכנסו מהטלפון לאותו אתר והקלידו את הקוד:</div>
+    <div class="code" id="code">······</div>
+    <ol class="mute" style="font-size:14px;line-height:1.7;padding-inline-start:20px">
+      <li>סורקים את הקוד עם מצלמת הטלפון.</li>
+      <li>בוחרים תמונות וסרטונים, והם מופיעים כאן.</li>
+      <li>לחיצה על 💾 שומרת אותם למחשב.</li>
+    </ol>
+    <div class="mute" style="font-size:12px">עובד בכל מחשב ובכל דפדפן, בלי התקנה. השאירו את הדף פתוח.</div>
+  </section>
+  <section>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <h2 style="font-size:18px">התקבלו</h2><span class="mute" id="count"></span><span class="mute" id="phones" style="margin-inline-start:auto;font-size:14px"></span>
+    </div>
+    <div class="grid" id="pcGrid"></div>
+    <div class="card mute" id="pcEmpty" style="text-align:center;padding:50px 20px">עוד לא התקבלו קבצים. שלחו משהו מהטלפון ✨</div>
+  </section>
+</main>
+<div id="stage">
+  <div class="bar"><span class="name" id="stName"></span>
+    <button class="btn" id="stSave">💾 שמור</button>
+    <button class="btn" onclick="PC.step(-1)">→ הקודם</button>
+    <button class="btn" onclick="PC.step(1)">הבא ←</button>
+    <button class="btn" onclick="PC.hide(true)">✕ סגור</button></div>
+  <div id="media"></div>
+  <div id="soundHint">🔇 לחצו כאן כדי להפעיל קול</div>
+</div>
+</div>
+
+<!-- ======================= PHONE ======================= -->
+<div id="ph" class="hidden">
+<header><h1>📲 PhoneCast</h1><span class="dot wait" id="phDot"></span><span class="mute" id="phStatus" style="font-size:13px">מתחבר…</span></header>
+
+<section class="card hidden" id="joinBox">
+  <h2 style="font-size:18px;margin-bottom:6px">התחברות למחשב</h2>
+  <p class="mute" style="margin-top:0">פתחו במחשב את האתר הזה, ואז סרקו את הקוד שמופיע שם או הקלידו את 6 הספרות:</p>
+  <input id="joinCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+  <button class="btn primary big" style="margin-top:10px" id="joinBtn">התחבר</button>
+  <p class="mute" style="font-size:13px">רוצים להשתמש בטלפון הזה כמסך שמקבל? <a href="#pc" style="color:#7fb0ff">פתחו כמסך</a></p>
+</section>
+
+<div id="phApp" class="hidden">
+  <section class="card">
+    <input type="file" id="pick" accept="image/*,video/*" multiple hidden>
+    <input type="file" id="cam" accept="image/*,video/*" capture="environment" hidden>
+    <button class="btn primary big" onclick="pick.click()">🖼️ שליחת תמונות וסרטונים</button>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="cam.click()">📷 צלם ושלח</button></div>
+    <label class="sw" style="margin-top:12px;font-size:15px"><input type="checkbox" id="autoCast" checked> להציג מיד על מסך המחשב</label>
+    <div id="queue"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:17px;margin-bottom:10px">🎥 שידור חי למחשב</h2>
+    <div class="row">
+      <button class="btn green" id="liveCam">📹 מצלמה</button>
+      <button class="btn" id="liveScreen">🪞 שיקוף מסך</button>
+    </div>
+    <button class="btn red hidden" id="liveStop" style="width:100%;margin-top:8px">⏹ עצור שידור</button>
+    <video id="livePrev" class="hidden" muted playsinline autoplay></video>
+    <div class="mute" id="liveNote" style="font-size:13px;margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2 style="font-size:17px">נשלחו</h2><span class="mute" style="font-size:13px">לחיצה = הצגה על המחשב</span></div>
+    <div class="grid" id="phGrid"></div>
+    <div class="mute" id="phEmpty" style="text-align:center;padding:16px">עוד לא נשלחו קבצים</div>
+  </section>
+</div>
+
+<div id="remote">
+  <div class="now mute" id="nowName"></div>
+  <div class="row">
+    <button class="btn" onclick="PH.ctl('prev')">⏮</button>
+    <button class="btn vctl" onclick="PH.ctl('rewind')">⏪</button>
+    <button class="btn primary vctl" onclick="PH.ctl('toggle')">⏯</button>
+    <button class="btn vctl" onclick="PH.ctl('forward')">⏩</button>
+    <button class="btn" onclick="PH.ctl('next')">⏭</button>
+    <button class="btn red" onclick="PH.ctl('close')">✕</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const PREFIX='phonecast-web-';
+const CHUNK=64*1024;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+function fmt(b){return b>1e9?(b/1e9).toFixed(2)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB'}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function isVideo(type,name){return /^video\//.test(type)||/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(name||'')}
+function baseUrl(){return location.href.split('#')[0]}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function newPeer(id){return new Peer(id,{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}})}
+
+/* ===================================================== COMPUTER */
+const PC={
+  peer:null,conns:new Set(),items:[],current:null,live:null,
+  start(){
+    $('#pc').classList.remove('hidden');
+    let code;try{code=sessionStorage.getItem('pc_code')}catch(e){}
+    if(!code){code=String(Math.floor(100000+Math.random()*900000));try{sessionStorage.setItem('pc_code',code)}catch(e){}}
+    this.open(code);
+    document.addEventListener('pointerdown',()=>{const v=$('#media video');if(v&&v.muted&&v._wantSound){v.muted=false;$('#soundHint').style.display='none'}},true);
+    document.addEventListener('keydown',e=>{if(!$('#stage').classList.contains('on'))return;
+      if(e.key==='Escape')this.hide(true);if(e.key==='ArrowLeft')this.step(1);if(e.key==='ArrowRight')this.step(-1);
+      if(e.key===' '){e.preventDefault();this.control('toggle')}});
+    $('#btnFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+    $('#saveAll').onclick=()=>{const done=this.items.filter(i=>i.blob);if(!done.length)return toast('אין עדיין קבצים לשמירה');done.forEach((i,n)=>setTimeout(()=>saveBlob(i.blob,i.name),n*400))};
+    $('#stSave').onclick=()=>{const it=this.items.find(i=>i.id===this.current);if(it&&it.blob)saveBlob(it.blob,it.name)};
+    try{$('#autoSave').checked=localStorage.getItem('pc_autosave')==='1'}catch(e){}
+    $('#autoSave').onchange=e=>{try{localStorage.setItem('pc_autosave',e.target.checked?'1':'0')}catch(_){}};
+  },
+  open(code){
+    this.code=code;
+    $('#code').textContent=code;
+    const url=baseUrl()+'#join='+code;
+    try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2})}catch(e){$('#qr').innerHTML='<span class="mute">'+url+'</span>'}
+    const p=this.peer=newPeer(PREFIX+code);
+    p.on('open',()=>this.status('ok','מוכן. מחכה לטלפון'));
+    p.on('connection',c=>this.attach(c));
+    p.on('call',call=>{call.answer();call.on('stream',s=>this.showLive(s,call));call.on('close',()=>this.endLive(call))});
+    p.on('disconnected',()=>{this.status('wait','מתחבר מחדש…');setTimeout(()=>{try{p.reconnect()}catch(e){}},1500)});
+    p.on('error',err=>{
+      if(err.type==='unavailable-id'){ // code taken: pick a new one
+        try{sessionStorage.removeItem('pc_code')}catch(e){}p.destroy();
+        const c2=String(Math.floor(100000+Math.random()*900000));try{sessionStorage.setItem('pc_code',c2)}catch(e){}return this.open(c2);}
+      if(err.type==='network'||err.type==='server-error'||err.type==='socket-error')this.status('bad','אין חיבור לאינטרנט. בודק שוב…');
+      console.warn(err);
+    });
+  },
+  status(kind,t){const d=$('#pcDot');d.className='dot'+(kind==='ok'?' ok':kind==='wait'?' wait':'');$('#pcStatus').textContent=t},
+  updatePhones(){const n=this.conns.size;$('#phones').textContent=n?('📱 '+n+(n>1?' טלפונים מחוברים':' טלפון מחובר')):'';if(n)this.status('ok','טלפון מחובר')},
+  attach(c){
+    let rx=null;
+    c.on('open',()=>{this.conns.add(c);this.updatePhones();toast('📱 טלפון התחבר');c.send(JSON.stringify({t:'hello'}))});
+    c.on('close',()=>{this.conns.delete(c);this.updatePhones();if(!this.conns.size)this.status('ok','מוכן. מחכה לטלפון')});
+    c.on('data',d=>{
+      if(typeof d==='string'){
+        let m;try{m=JSON.parse(d)}catch(e){return}
+        if(m.t==='file'){rx={...m,chunks:[],got:0,owner:c};this.items.push({id:m.id,name:m.name,size:m.size,video:isVideo(m.type,m.name),pending:true,pct:0});this.render();
+          if(m.size===0)this.finish(rx),rx=null;}
+        else if(m.t==='cast')this.castId(m.id);
+        else if(m.t==='ctl')this.ctl(m.cmd);
+        return;
+      }
+      if(!rx)return;
+      const buf=d instanceof ArrayBuffer?d:(d.buffer||d);
+      rx.chunks.push(buf);rx.got+=buf.byteLength;
+      const it=this.items.find(i=>i.id===rx.id);const pct=Math.floor(rx.got/rx.size*100);
+      if(it&&pct!==it.pct){it.pct=pct;const el=document.querySelector('[data-id="'+rx.id+'"] .prog');if(el)el.textContent=pct+'%'}
+      if(rx.got>=rx.size){this.finish(rx);rx=null}
+    });
+  },
+  finish(rx){
+    const blob=new Blob(rx.chunks,{type:rx.type||''});
+    const it=this.items.find(i=>i.id===rx.id);
+    Object.assign(it,{blob,url:URL.createObjectURL(blob),pending:false});
+    this.render();toast('📥 התקבל: '+it.name);
+    try{rx.owner.send(JSON.stringify({t:'ack',id:rx.id}))}catch(e){}
+    if($('#autoSave').checked)saveBlob(blob,it.name);
+    if(rx.cast)this.castId(rx.id);
+  },
+  render(){
+    const g=$('#pcGrid');g.innerHTML='';$('#pcEmpty').style.display=this.items.length?'none':'block';
+    $('#count').textContent=this.items.length?'('+this.items.length+')':'';
+    [...this.items].reverse().forEach(it=>{
+      const d=document.createElement('div');d.className='tile'+(it.id===this.current?' on':'');d.dataset.id=it.id;
+      if(it.pending)d.innerHTML='<div class="prog">'+(it.pct||0)+'%</div>';
+      else d.innerHTML=it.video?'<video preload="metadata" muted src="'+it.url+'#t=0.5"></video><span class="badge">▶ וידאו</span>':'<img src="'+it.url+'">';
+      d.onclick=()=>{if(!it.pending)this.castId(it.id)};
+      g.appendChild(d);
+    });
+  },
+  broadcast(m){const s=JSON.stringify(m);this.conns.forEach(c=>{try{c.send(s)}catch(e){}})},
+  castId(id){const it=this.items.find(i=>i.id===id&&!i.pending);if(!it)return;this.endLive();this.show(it)},
+  show(it){
+    this.current=it.id;const m=$('#media');m.innerHTML='';$('#soundHint').style.display='none';$('#stName').textContent=it.name;$('#stSave').classList.remove('hidden');
+    if(it.video){const v=document.createElement('video');v.src=it.url;v.controls=true;v.autoplay=true;v.playsInline=true;v._wantSound=true;m.appendChild(v);
+      v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});$('#soundHint').style.display='block'})}
+    else{const i=document.createElement('img');i.src=it.url;m.appendChild(i)}
+    $('#stage').classList.add('on');this.render();this.broadcast({t:'state',current:it.id,name:it.name,video:it.video});
+  },
+  hide(notify){this.current=null;$('#media').innerHTML='';$('#stage').classList.remove('on');this.render();if(this.live)this.endLive();if(notify)this.broadcast({t:'state',current:null})},
+  step(dir){const ready=this.items.filter(i=>!i.pending);if(!ready.length)return;let idx=ready.findIndex(i=>i.id===this.current);
+    idx=idx<0?ready.length-1:(idx+dir+ready.length)%ready.length;this.show(ready[idx])},
+  control(cmd){const v=$('#media video');if(!v)return;
+    if(cmd==='toggle')v.paused?v.play():v.pause();if(cmd==='rewind')v.currentTime=Math.max(0,v.currentTime-10);if(cmd==='forward')v.currentTime+=10},
+  ctl(cmd){if(cmd==='next')this.step(1);else if(cmd==='prev')this.step(-1);else if(cmd==='close')this.hide(true);else this.control(cmd)},
+  showLive(stream,call){
+    this.live=call;this.current=null;const m=$('#media');m.innerHTML='';const v=document.createElement('video');v.srcObject=stream;v.autoplay=true;v.playsInline=true;v._wantSound=true;m.appendChild(v);
+    v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});$('#soundHint').style.display='block'});
+    $('#stName').textContent='🔴 שידור חי מהטלפון';$('#stSave').classList.add('hidden');$('#stage').classList.add('on');this.render();
+  },
+  endLive(call){if(call&&this.live&&call!==this.live)return;const was=this.live;this.live=null;if(was){try{was.close()}catch(e){}if(!this.current){$('#media').innerHTML='';$('#stage').classList.remove('on')}}}
+};
+
+/* ===================================================== PHONE */
+const PH={
+  peer:null,conn:null,code:null,sent:[],current:null,jobs:[],busy:false,acks:{},call:null,stream:null,
+  start(code){
+    $('#ph').classList.remove('hidden');
+    if(!code){try{code=localStorage.getItem('ph_code')}catch(e){}}
+    $('#joinBtn').onclick=()=>{const c=$('#joinCode').value.replace(/\D/g,'');if(c.length!==6)return toast('הקלידו 6 ספרות');this.connect(c)};
+    $('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinBtn').click()});
+    $('#pick').onchange=e=>{this.enqueue([...e.target.files]);e.target.value=''};
+    $('#cam').onchange=e=>{this.enqueue([...e.target.files]);e.target.value=''};
+    $('#liveCam').onclick=()=>this.goLive('cam');
+    $('#liveScreen').onclick=()=>this.goLive('screen');
+    $('#liveStop').onclick=()=>this.stopLive();
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){$('#liveScreen').disabled=true;$('#liveScreen').style.opacity=.45;
+      $('#liveNote').textContent='שיקוף מסך מלא לא נתמך בדפדפן של הטלפון הזה. אפשר לשדר את המצלמה בשידור חי.'}
+    if(code)this.connect(code);else this.showJoin();
+  },
+  status(kind,t){const d=$('#phDot');d.className='dot'+(kind==='ok'?' ok':kind==='wait'?' wait':'');$('#phStatus').textContent=t},
+  showJoin(){$('#joinBox').classList.remove('hidden');$('#phApp').classList.add('hidden');this.status('bad','לא מחובר')},
+  connect(code){
+    this.code=code;try{localStorage.setItem('ph_code',code)}catch(e){}
+    history.replaceState(null,'',baseUrl()+'#join='+code);
+    this.status('wait','מתחבר למחשב '+code+'…');
+    if(this.peer&&!this.peer.destroyed){this.dial();return}
+    const p=this.peer=newPeer();
+    p.on('open',()=>this.dial());
+    p.on('disconnected',()=>{setTimeout(()=>{try{p.reconnect()}catch(e){}},1500)});
+    p.on('error',err=>{
+      if(err.type==='peer-unavailable'){this.status('bad','המחשב לא נמצא');toast('לא נמצא מחשב עם הקוד '+code+'. בדקו שהאתר פתוח במחשב.');this.showJoin();try{localStorage.removeItem('ph_code')}catch(e){}}
+      else if(['network','server-error','socket-error'].includes(err.type))this.status('bad','אין חיבור לאינטרנט');
+      console.warn(err);
+    });
+  },
+  dial(){
+    const c=this.conn=this.peer.connect(PREFIX+this.code,{reliable:true,serialization:'raw'});
+    c.on('open',()=>{this.status('ok','מחובר למחשב '+this.code);$('#joinBox').classList.add('hidden');$('#phApp').classList.remove('hidden');this.run()});
+    c.on('data',d=>{if(typeof d!=='string')return;let m;try{m=JSON.parse(d)}catch(e){return}
+      if(m.t==='ack'&&this.acks[m.id]){this.acks[m.id]();delete this.acks[m.id]}
+      if(m.t==='state')this.setCurrent(m.current,m);});
+    c.on('close',()=>{this.status('bad','החיבור נותק. מתחבר מחדש…');setTimeout(()=>{if(!this.conn||!this.conn.open)this.dial()},2000)});
+  },
+  send(m){if(this.conn&&this.conn.open)this.conn.send(JSON.stringify(m))},
+  ctl(cmd){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}this.send({t:'ctl',cmd})},
+  setCurrent(id,m){
+    this.current=id;$('#remote').classList.toggle('on',!!id);
+    const it=this.sent.find(i=>i.id===id);const name=(m&&m.name)||(it&&it.name)||'';const video=(m&&m.video)||(it&&it.video);
+    $('#nowName').textContent=id?'מוצג עכשיו: '+name:'';document.querySelectorAll('.vctl').forEach(b=>b.style.display=video?'':'none');this.render();
+  },
+  enqueue(files){
+    for(const f of files){
+      const el=document.createElement('div');el.className='qi';
+      el.innerHTML='<div class="nm"><span></span><span class="mute st">ממתין</span></div><div class="pb"><i></i></div>';
+      el.querySelector('span').textContent=f.name||'קובץ';$('#queue').prepend(el);this.jobs.push({f,el});
+    }
+    this.run();
+  },
+  async run(){
+    if(this.busy||!this.jobs.length||!this.conn||!this.conn.open)return;this.busy=true;
+    const {f,el}=this.jobs[0];const st=el.querySelector('.st'),bar=el.querySelector('i');
+    const id=uid();const name=f.name||('phone_'+Date.now()+(isVideo(f.type)?'.mp4':'.jpg'));
+    const cast=$('#autoCast').checked&&this.jobs.length===1;
+    try{
+      const c=this.conn,dc=c.dataChannel;dc.bufferedAmountLowThreshold=1<<20;
+      const acked=new Promise(r=>this.acks[id]=r);
+      this.send({t:'file',id,name,size:f.size,type:f.type,cast});
+      let off=0;const t0=Date.now();
+      while(off<f.size){
+        if(!c.open)throw new Error('closed');
+        while(dc.bufferedAmount>8*1024*1024)await new Promise(r=>{const h=()=>{dc.removeEventListener('bufferedamountlow',h);r()};dc.addEventListener('bufferedamountlow',h);setTimeout(h,500)});
+        const buf=await f.slice(off,off+CHUNK).arrayBuffer();c.send(buf);off+=buf.byteLength;
+        const p=off/f.size;bar.style.width=(p*100)+'%';st.textContent=Math.round(p*100)+'% · '+fmt(off/Math.max(.2,(Date.now()-t0)/1000))+'/s';
+      }
+      st.textContent='מסיים…';await acked;
+      el.classList.add('done');bar.style.width='100%';st.textContent='✓ '+fmt(f.size);setTimeout(()=>el.remove(),5000);
+      this.sent.push({id,name,video:isVideo(f.type,name),url:URL.createObjectURL(f)});if(cast)this.setCurrent(id);else this.render();
+      this.jobs.shift();
+    }catch(e){
+      el.classList.add('err');st.textContent='נכשל. ננסה שוב כשהחיבור יחזור';this.busy=false;return;
+    }
+    this.busy=false;this.run();
+  },
+  render(){
+    const g=$('#phGrid');g.innerHTML='';$('#phEmpty').style.display=this.sent.length?'none':'block';
+    [...this.sent].reverse().forEach(it=>{
+      const d=document.createElement('div');d.className='tile'+(it.id===this.current?' on':'');
+      d.innerHTML=it.video?'<video preload="metadata" muted playsinline src="'+it.url+'#t=0.5"></video><span class="badge">▶</span>':'<img src="'+it.url+'">';
+      d.onclick=()=>{this.send({t:'cast',id:it.id});this.setCurrent(it.id)};g.appendChild(d);
+    });
+  },
+  async goLive(kind){
+    try{
+      this.stopLive(true);
+      const s=kind==='screen'?await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})
+        :await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:true});
+      this.stream=s;$('#livePrev').srcObject=s;$('#livePrev').classList.remove('hidden');$('#liveStop').classList.remove('hidden');
+      this.call=this.peer.call(PREFIX+this.code,s);
+      s.getVideoTracks()[0].addEventListener('ended',()=>this.stopLive());
+      toast('🔴 משדר למחשב');
+    }catch(e){toast('לא ניתן להתחיל שידור: צריך לאשר גישה למצלמה');console.warn(e)}
+  },
+  stopLive(silent){
+    if(this.call){try{this.call.close()}catch(e){}this.call=null}
+    if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null}
+    $('#livePrev').classList.add('hidden');$('#liveStop').classList.add('hidden');
+    if(!silent)this.send({t:'ctl',cmd:'close'});
+  }
+};
+
+/* ===================================================== ROUTER */
+(function(){
+  if(typeof Peer==='undefined'){document.body.innerHTML='<div style="padding:40px;text-align:center">לא הצלחנו לטעון את האתר. בדקו חיבור לאינטרנט ורעננו.</div>';return}
+  const h=location.hash;const m=h.match(/join=(\d{6})/);
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+  if(m)PH.start(m[1]);
+  else if(h==='#pc'||!mobile)PC.start();
+  else PH.start(null);
+  window.addEventListener('hashchange',()=>location.reload());
+})();
+</script>
+</body>
+</html>

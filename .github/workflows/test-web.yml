@@ -1,0 +1,26 @@
+name: Test web app
+
+on:
+  push:
+    branches: [main]
+    paths: ["app.html", "tests/**", ".github/workflows/test-web.yml"]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - name: Serve app
+        run: python -m http.server 9400 &
+      - name: End-to-end test (phone -> computer)
+        run: timeout 300 python tests/e2e_web.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
