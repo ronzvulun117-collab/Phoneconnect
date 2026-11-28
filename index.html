@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhoneCast – העברת תמונות וסרטונים מהטלפון למחשב ושיקוף מסך</title>
+<meta name="description" content="PhoneCast: אפליקציה חינמית להעברת תמונות וסרטונים מהטלפון למחשב דרך Wi-Fi, הקרנה על מסך המחשב ושיקוף מסך. עובד עם Windows, Mac ו-Linux, אנדרואיד ואייפון.">
+<meta name="keywords" content="העברת תמונות מהטלפון למחשב, שיקוף מסך, העברת סרטונים, PhoneCast, Phoneconnect, אנדרואיד, אייפון">
+<meta property="og:title" content="PhoneCast – מהטלפון למחשב בשנייה">
+<meta property="og:description" content="העברת תמונות וסרטונים, הקרנה ושיקוף מסך. חינם, בלי התקנה בטלפון.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📲</text></svg>">
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--line:#222c3d;--text:#eef2f8;--mute:#93a0b4;--acc:#3b82f6;--acc2:#22c55e;--grad:linear-gradient(135deg,#3b82f6,#8b5cf6)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Rubik,Arial,sans-serif;line-height:1.65}
+a{color:#7fb0ff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:14px;padding:18px 0}
+nav .logo{font-weight:800;font-size:20px;flex:1}
+nav a{color:var(--mute);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:50px 0 70px}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.15;margin:0 0 16px}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);font-size:19px;margin:0 0 28px}
+.dl{display:inline-flex;align-items:center;gap:12px;background:var(--acc);color:#fff;text-decoration:none;font-weight:800;font-size:20px;padding:18px 28px;border-radius:16px;box-shadow:0 10px 30px #3b82f655;transition:.15s}
+.dl:hover{transform:translateY(-2px);box-shadow:0 14px 36px #3b82f677}
+.dl small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.sub{margin-top:14px;font-size:14px;color:var(--mute)}
+.sub a{margin:0 4px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.badges span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--mute)}
+.mock{position:relative;height:340px}
+.screen{position:absolute;inset:20px 0 40px 60px;background:#1a2232;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.screen div{border-radius:10px}
+.phone{position:absolute;left:0;bottom:0;width:130px;height:250px;background:#0f141e;border:3px solid #2b3648;border-radius:26px;padding:22px 10px;display:flex;flex-direction:column;gap:8px}
+.phone .b{height:34px;border-radius:9px;background:var(--acc)}
+.phone .t{flex:1;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.beam{position:absolute;left:120px;bottom:120px;font-size:30px;animation:fly 2s infinite}
+@keyframes fly{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(90px,-60px);opacity:0}}
+section{padding:60px 0}
+h2{font-size:32px;margin:0 0 8px;text-align:center}
+.lead{color:var(--mute);text-align:center;margin:0 0 36px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.f .i{font-size:32px}
+.f h3{margin:8px 0 6px;font-size:19px}
+.f p{margin:0;color:var(--mute);font-size:15px}
+.os{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.o{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column}
+.o.me{border-color:var(--acc);box-shadow:0 0 0 4px #3b82f622}
+.o .tag{display:none;align-self:flex-start;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.o.me .tag{display:inline-block}
+.o h3{margin:0 0 4px;font-size:22px}
+.o ol{padding-inline-start:20px;color:var(--mute);font-size:15px;flex:1;margin:10px 0 18px}
+.o li{margin:5px 0}
+.o .btn{display:block;text-align:center;background:#222c3d;color:var(--text);text-decoration:none;font-weight:700;border-radius:12px;padding:13px}
+.o.me .btn{background:var(--acc);color:#fff}
+.o .py{display:block;text-align:center;font-size:13px;margin-top:10px}
+code{background:#0b0f17;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:embed;font-size:.9em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;position:relative}
+.st:before{counter-increment:s;content:counter(s);position:absolute;top:-14px;right:20px;width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800}
+.st h3{margin:6px 0;font-size:18px}
+.st p{margin:0;color:var(--mute);font-size:15px}
+.mirror{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;font-size:17px}
+details p{color:var(--mute);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-align:center;font-size:14px}
+@media(max-width:820px){.hero,.os,.steps,.mirror{grid-template-columns:1fr}.mock{display:none}nav a{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><div class="logo">📲 PhoneCast</div><a href="#download">הורדה</a><a href="#how">איך זה עובד</a><a href="#mirror">שיקוף מסך</a><a href="#faq">שאלות</a></nav>
+
+<header class="hero">
+  <div>
+    <h1>מהטלפון למחשב<br><span>בשנייה, בלי כבל.</span></h1>
+    <p>העברת תמונות וסרטונים, הקרנה על מסך המחשב ושיקוף מסך. סורקים קוד QR, וזהו. חינם, ובלי להתקין שום אפליקציה בטלפון.</p>
+    <a class="dl" id="mainDl" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">
+      <span style="font-size:26px">⬇️</span><span><span id="dlText">הורדה חינם</span><small id="dlSmall">Windows · Mac · Linux</small></span>
+    </a>
+    <div class="sub">מחשב אחר? <a href="#download">כל הגרסאות</a>·<a href="https://github.com/ronzvulun117-collab/Phoneconnect">קוד פתוח ב-GitHub</a></div>
+    <div class="badges"><span>✓ Windows</span><span>✓ Mac</span><span>✓ Linux</span><span>✓ אנדרואיד</span><span>✓ אייפון</span><span>✓ חינם</span></div>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="screen">
+      <div style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></div><div style="background:linear-gradient(135deg,#22c55e,#0ea5e9)"></div><div style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></div>
+      <div style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"></div><div style="background:linear-gradient(135deg,#f43f5e,#f59e0b)"></div><div style="background:linear-gradient(135deg,#14b8a6,#84cc16)"></div>
+    </div>
+    <div class="phone"><div class="t"></div><div class="b"></div></div>
+    <div class="beam">🖼️</div>
+  </div>
+</header>
+</div>
+
+<section style="background:#0e1420">
+<div class="wrap">
+  <h2>מה אפשר לעשות</h2><p class="lead">כל מה שצריך כדי להעביר ולהציג תמונות מהטלפון על המחשב</p>
+  <div class="features">
+    <div class="f"><div class="i">🖼️</div><h3>העברת קבצים</h3><p>שולחים כמה תמונות וסרטונים שרוצים בבת אחת, דרך ה-Wi-Fi ובלי כבל. הכול נשמר במחשב לפי תאריך.</p></div>
+    <div class="f"><div class="i">📺</div><h3>הקרנה על המסך</h3><p>כל תמונה או סרטון עולים מיד במסך מלא במחשב. מושלם להצגה למשפחה או בכיתה.</p></div>
+    <div class="f"><div class="i">🎮</div><h3>הטלפון הוא השלט</h3><p>הקודם, הבא, הפעלה, עצירה ודילוג של 10 שניות, הכול מהטלפון.</p></div>
+    <div class="f"><div class="i">🪞</div><h3>שיקוף מסך</h3><p>מציגים את כל מסך הטלפון על המחשב. באנדרואיד דרך scrcpy, ובאייפון דרך AirPlay.</p></div>
+    <div class="f"><div class="i">🔒</div><h3>פרטי ומאובטח</h3><p>הקבצים לא עוברים דרך האינטרנט, רק ברשת הביתית. רק מי שסורק את הקוד יכול להתחבר.</p></div>
+    <div class="f"><div class="i">🪶</div><h3>קל ופשוט</h3><p>קובץ אחד קטן, בלי פרסומות ובלי הרשמה. בטלפון לא מתקינים כלום.</p></div>
+  </div>
+</div>
+</section>
+
+<section id="download">
+<div class="wrap">
+  <h2>הורדה לכל מחשב</h2><p class="lead">בחרו את סוג המחשב שלכם. סימנו לכם את המחשב שזיהינו.</p>
+  <div class="os">
+    <div class="o" id="os-win"><span class="tag">המחשב שלך</span><h3>🪟 Windows</h3><span class="mute" style="color:var(--mute)">Windows 10 / 11</span>
+      <ol><li>מורידים ופורסים: קליק ימני ← "חלץ הכל".</li><li>מתקינים Python ומסמנים <b>Add to PATH</b>.</li><li>לחיצה כפולה על <code>הפעלה-Windows.bat</code></li><li>מאשרים גישה ל"רשתות פרטיות".</li></ol>
+      <a class="btn" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">⬇️ הורדה ל-Windows</a>
+      <a class="py" href="https://www.python.org/downloads/windows/">התקנת Python ל-Windows</a></div>
+    <div class="o" id="os-mac"><span class="tag">המחשב שלך</span><h3>🍏 Mac</h3><span style="color:var(--mute)">macOS 11 ומעלה</span>
+      <ol><li>מורידים, והקובץ נפתח אוטומטית.</li><li>מתקינים Python מהקישור למטה.</li><li>קליק ימני על <code>הפעלה-Mac.command</code> ← "פתח".</li><li>מאשרים את ההודעה, בפעם הראשונה בלבד.</li></ol>
+      <a class="btn" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">⬇️ הורדה ל-Mac</a>
+      <a class="py" href="https://www.python.org/downloads/macos/">התקנת Python ל-Mac</a></div>
+    <div class="o" id="os-linux"><span class="tag">המחשב שלך</span><h3>🐧 Linux</h3><span style="color:var(--mute)">Ubuntu, Fedora ועוד</span>
+      <ol><li>מורידים ופורסים.</li><li>Python 3 בדרך כלל כבר מותקן.</li><li>בטרמינל: <code>python3 phonecast.py</code></li></ol>
+      <a class="btn" href="https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip">⬇️ הורדה ל-Linux</a>
+      <a class="py" href="https://github.com/ronzvulun117-collab/Phoneconnect">קוד המקור</a></div>
+  </div>
+</div>
+</section>
+
+<section id="how" style="background:#0e1420">
+<div class="wrap">
+  <h2>איך זה עובד</h2><p class="lead">שלושה צעדים, פחות מדקה</p>
+  <div class="steps">
+    <div class="st"><h3>מפעילים במחשב</h3><p>פותחים את PhoneCast, ועל המסך מופיע קוד QR.</p></div>
+    <div class="st"><h3>סורקים בטלפון</h3><p>מכוונים את מצלמת הטלפון לקוד. הטלפון והמחשב צריכים להיות על אותה רשת Wi-Fi.</p></div>
+    <div class="st"><h3>שולחים</h3><p>בוחרים תמונות וסרטונים, והם מופיעים במחשב ונשמרים בתיקייה PhoneCast.</p></div>
+  </div>
+</div>
+</section>
+
+<section id="mirror">
+<div class="wrap">
+  <h2>שיקוף מסך</h2><p class="lead">רוצים להציג את כל מסך הטלפון במחשב? ככה עושים את זה:</p>
+  <div class="mirror">
+    <div class="f"><div class="i">🤖</div><h3>אנדרואיד</h3><p>1. מתקינים במחשב את <a href="https://github.com/Genymobile/scrcpy/releases">scrcpy</a> (חינמי).<br>2. בטלפון נכנסים להגדרות ← אודות, לוחצים 7 פעמים על "מספר Build", ומפעילים "ניפוי באגים ב-USB".<br>3. מחברים בכבל ולוחצים "התחל שיקוף" ב-PhoneCast.</p></div>
+    <div class="f"><div class="i">🍏</div><h3>אייפון</h3><p><b>Mac:</b> פותחים את מרכז הבקרה ← "שיקוף מסך" ← בוחרים את המק. זה מובנה.<br><b>Windows:</b> מתקינים את <a href="https://github.com/FDH2/UxPlay">UxPlay</a>, ואז פותחים את מרכז הבקרה ← "שיקוף מסך".</p></div>
+  </div>
+</div>
+</section>
+
+<section id="faq" style="background:#0e1420">
+<div class="wrap" style="max-width:780px">
+  <h2>שאלות נפוצות</h2><p class="lead">&nbsp;</p>
+  <details><summary>זה באמת חינם?</summary><p>כן, לגמרי. בלי פרסומות, בלי הרשמה ובלי מנוי. הקוד פתוח ב-GitHub.</p></details>
+  <details><summary>צריך להתקין משהו בטלפון?</summary><p>לא. הטלפון משתמש בדפדפן הרגיל, וסורקים את הקוד עם המצלמה.</p></details>
+  <details><summary>מה זה Python ולמה צריך אותו?</summary><p>Python היא תוכנה חינמית שמריצה את PhoneCast במחשב. מתקינים אותה פעם אחת מ-python.org, וב-Windows חשוב לסמן "Add to PATH".</p></details>
+  <details><summary>איפה נשמרים הקבצים?</summary><p>בתיקייה בשם PhoneCast בתיקיית המשתמש שלכם, מסודרים בתיקיות לפי תאריך. במסך של PhoneCast יש כפתור "פתח תיקייה".</p></details>
+  <details><summary>הטלפון לא מתחבר, מה עושים?</summary><p>בודקים שהטלפון והמחשב על אותה רשת Wi-Fi, ולא על רשת אורחים. ב-Windows מאשרים גישה ל"רשתות פרטיות" בחלון של חומת האש. אם החלון לא הופיע, מחפשים "Allow an app through Windows Firewall" ומאשרים את Python.</p></details>
+  <details><summary>הקבצים עוברים דרך האינטרנט?</summary><p>לא. ההעברה מתבצעת ישירות בין הטלפון למחשב ברשת הביתית, ולכן היא גם מהירה.</p></details>
+</div>
+</section>
+
+<footer><div class="wrap">📲 PhoneCast · חינם וקוד פתוח · <a href="https://github.com/ronzvulun117-collab/Phoneconnect">GitHub</a></div></footer>
+
+<script>
+(function(){
+  var ua=navigator.userAgent, p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  var os=null,name='',icon='';
+  if(/Win/i.test(p)||/Windows/i.test(ua)){os='win';name='Windows';icon='🪟'}
+  else if(/Mac/i.test(p)&&!/iPhone|iPad/.test(ua)&&!(navigator.maxTouchPoints>1)){os='mac';name='Mac';icon=''}
+  else if(/Linux/i.test(p)&&!/Android/i.test(ua)){os='linux';name='Linux';icon='🐧'}
+  var mobile=/Android|iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(p)&&navigator.maxTouchPoints>1);
+  if(mobile){
+    document.getElementById('dlText').textContent='הורדה למחשב';
+    document.getElementById('dlSmall').textContent='📱 נכנסתם מהטלפון. את האפליקציה מורידים במחשב.';
+  }else if(os){
+    document.getElementById('dlText').textContent='הורדה ל-'+name;
+    document.getElementById('dlSmall').textContent='חינם · גרסה אחרונה';
+    document.getElementById('os-'+os).classList.add('me');
+  }
+})();
+</script>
+</body>
+</html>
