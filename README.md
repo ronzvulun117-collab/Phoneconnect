@@ -4,6 +4,8 @@
 
 העברת תמונות וסרטונים מהטלפון לכל מחשב, הקרנה שלהם על מסך המחשב ושיקוף מסך, בלי להתקין שום אפליקציה בטלפון.
 
+🌐 **אתר האפליקציה:** https://ronzvulun117-collab.github.io/Phoneconnect/
+
 **[⬇️ להורדה ישירה לחצו כאן](https://github.com/ronzvulun117-collab/Phoneconnect/archive/refs/heads/main.zip)**
 
 ## מה זה עושה
