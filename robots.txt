@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ronzvulun117-collab.github.io/Phoneconnect/sitemap.xml

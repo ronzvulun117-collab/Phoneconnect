@@ -9,6 +9,8 @@
 <meta property="og:title" content="PhoneCast – מהטלפון למחשב בשנייה">
 <meta property="og:description" content="העברת תמונות וסרטונים, הקרנה ושיקוף מסך. חינם, בלי התקנה בטלפון.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://ronzvulun117-collab.github.io/Phoneconnect/">
+<meta property="og:url" content="https://ronzvulun117-collab.github.io/Phoneconnect/">
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📲</text></svg>">
 <style>
@@ -76,7 +78,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
 </head>
 <body>
 <div class="wrap">
-<nav><div class="logo">📲 PhoneCast</div><a href="#download">הורדה</a><a href="#how">איך זה עובד</a><a href="#mirror">שיקוף מסך</a><a href="#faq">שאלות</a></nav>
+<nav><div class="logo">📲 PhoneCast</div><a href="#download">הורדה</a><a href="#phone">בטלפון</a><a href="#how">איך זה עובד</a><a href="#mirror">שיקוף מסך</a><a href="#faq">שאלות</a></nav>
 
 <header class="hero">
   <div>
@@ -133,6 +135,24 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
 </div>
 </section>
 
+<section id="phone">
+<div class="wrap" style="max-width:780px;text-align:center">
+  <h2>📱 ובטלפון?</h2><p class="lead">בטלפון לא צריך להוריד שום אפליקציה. הוא מתחבר למחשב דרך המצלמה והדפדפן.</p>
+  <div class="f" style="text-align:right">
+    <ol style="color:var(--mute);margin:0;padding-inline-start:20px;font-size:16px">
+      <li>מורידים את PhoneCast <b>למחשב</b> ומפעילים.</li>
+      <li>פותחים בטלפון את <b>המצלמה</b> ומכוונים לקוד ה-QR שעל מסך המחשב.</li>
+      <li>נפתח דף בטלפון. כדי לחזור אליו בקלות: <b>אייפון</b>: שיתוף ← "הוסף למסך הבית". <b>אנדרואיד</b>: ⋮ ← "הוספה למסך הבית".</li>
+    </ol>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <a class="dl" style="font-size:16px;padding:14px 20px" id="waLink" href="#">💬 שלחו לעצמכם קישור למחשב (וואטסאפ)</a>
+      <button class="dl" style="font-size:16px;padding:14px 20px;border:0;background:#222c3d;cursor:pointer;font-family:inherit" id="shareBtn">🔗 שיתוף / העתקת קישור</button>
+    </div>
+    <div id="shareMsg" style="color:var(--mute);margin-top:10px;font-size:14px"></div>
+  </div>
+</div>
+</section>
+
 <section id="how" style="background:#0e1420">
 <div class="wrap">
   <h2>איך זה עובד</h2><p class="lead">שלושה צעדים, פחות מדקה</p>
@@ -177,13 +197,23 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);text-al
   else if(/Linux/i.test(p)&&!/Android/i.test(ua)){os='linux';name='Linux';icon='🐧'}
   var mobile=/Android|iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(p)&&navigator.maxTouchPoints>1);
   if(mobile){
-    document.getElementById('dlText').textContent='הורדה למחשב';
-    document.getElementById('dlSmall').textContent='📱 נכנסתם מהטלפון. את האפליקציה מורידים במחשב.';
+    var a=document.getElementById('mainDl');a.href='#phone';
+    document.getElementById('dlText').textContent='איך מתחילים מהטלפון';
+    document.getElementById('dlSmall').textContent='📱 בטלפון לא צריך להוריד כלום';
   }else if(os){
     document.getElementById('dlText').textContent='הורדה ל-'+name;
     document.getElementById('dlSmall').textContent='חינם · גרסה אחרונה';
     document.getElementById('os-'+os).classList.add('me');
   }
+})();
+(function(){
+  var url='https://ronzvulun117-collab.github.io/Phoneconnect/',txt='PhoneCast – להורדה במחשב: '+url;
+  document.getElementById('waLink').href='https://wa.me/?text='+encodeURIComponent(txt);
+  document.getElementById('shareBtn').onclick=function(){
+    var m=document.getElementById('shareMsg');
+    if(navigator.share){navigator.share({title:'PhoneCast',text:'להורדה במחשב',url:url}).catch(function(){});return}
+    if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){m.textContent='✓ הקישור הועתק'},function(){m.textContent=url})}else m.textContent=url;
+  };
 })();
 </script>
 </body>
